@@ -6,9 +6,10 @@ box-downsampled for smooth edges, PNG encoded by hand (zlib+struct)
 to /output/entry.png. Deterministic, no randomness.
 
 Read at thumbnail size: a big dog doing feigned innocence (raised brows,
-whistling mouth) while its pupils slide toward the mess, gravy crumbs
-and a smear on its muzzle, one front paw planted on the rug and the
-other still on the bitten turkey, wrecked dinner behind. Caption denies it.
+whistling mouth) while its pupils slide toward the mess, a few gravy
+crumb dots on its muzzle, one front paw planted on the rug and the
+other, toes spread, still on the bitten turkey, wrecked dinner behind.
+Caption denies it.
 """
 import math
 import os
@@ -47,7 +48,8 @@ MUZZLE = (255, 236, 204)
 TURKEY = (168, 84, 34)           # darker, richer roast: separates from dog
 TURKEY_D = (122, 54, 22)
 TURKEY_L = (206, 122, 58)
-MEAT = (255, 230, 194)
+MEAT = (246, 178, 132)          # pinker tan meat: pops off the cream wall
+MEAT_L = (252, 205, 164)
 GRAVY = (104, 54, 22)            # dark enough to survive thumbnail
 GRAVY_L = (134, 76, 36)
 PUDDING = (154, 98, 62)          # lightened against the red rug
@@ -285,15 +287,34 @@ def dinner():
     line(962, 530, 984, 550, 15, WHITE)
     circle(636, 556, 13, WHITE)
     circle(988, 554, 13, WHITE)
-    # one HUGE bite out of the top-right silhouette: pale meat first (dark
-    # rim under it), then wall-colour scallops re-cut it, leaving a meat
-    # crescent; dark scallop strokes outline the bite so the pale meat
-    # never blends into the cream wall, even at thumbnail size
-    for x, y, r in [(902, 420, 34), (930, 456, 28), (878, 396, 26)]:
-        circle(x, y, r + 7, TURKEY_D)
+    # one HUGE bite out of the top-right silhouette: pinker-tan exposed
+    # meat first (dark rim under it), then wall-colour scallops re-cut
+    # the silhouette; afterwards the bite edge is re-stroked with a clean
+    # DARK outline following each scallop, fresh meat is laid just inside
+    # that outline, and a small bone pokes out of the meat, so the bite
+    # silhouette pops against the cream wall even at thumbnail size
+    for x, y, r in [(902, 420, 36), (932, 458, 29), (876, 394, 27)]:
+        circle(x, y, r + 8, TURKEY_D)
         circle(x, y, r, MEAT)
-    for x, y, r in [(940, 384, 54), (976, 434, 46), (902, 360, 40)]:
+    for x, y, r in [(942, 382, 54), (978, 434, 46), (904, 358, 40)]:
         circle(x, y, r, WALL_MID)
+    # fresh meat just inside the cut, clear of the wall scallops, each
+    # piece laid on a slightly larger dark shape so the exposed meat
+    # carries a clean DARK outline all round and pops off the wall
+    rot_ellipse(884, 414, 35, 26, 38, TURKEY_D)
+    rot_ellipse(884, 414, 30, 21, 38, MEAT)
+    rot_ellipse(876, 406, 19, 12, 38, MEAT_L)
+    rot_ellipse(914, 456, 27, 20, 30, TURKEY_D)
+    rot_ellipse(914, 456, 22, 15, 30, MEAT)
+    rot_ellipse(862, 388, 22, 16, 30, TURKEY_D)
+    rot_ellipse(862, 388, 17, 11, 30, MEAT)
+    # a bone sticking out of the exposed meat, dark-rimmed so it reads
+    line(884, 430, 908, 406, 19, TURKEY_D)
+    line(884, 430, 908, 406, 12, WHITE)
+    circle(912, 402, 11, TURKEY_D)
+    circle(900, 396, 10, TURKEY_D)
+    circle(912, 402, 7, WHITE)
+    circle(900, 396, 6, WHITE)
     # upended gravy boat on the floor, centre foreground + big spill
     ellipse(688, 866, 124, 30, GRAVY)
     ellipse(648, 858, 64, 16, GRAVY_L)
@@ -318,17 +339,11 @@ def dinner():
         circle(x - 4, 736, 4, WHITE)
     rot_ellipse(800, 738, 24, 11, -30, GREEN)
     rot_ellipse(920, 740, 24, 11, 30, GREEN)
-    # one big shattered plate, foreground right, below the pudding
-    for pts in [[(838, 856), (974, 832), (930, 912)],
-                [(930, 918), (1006, 906), (976, 948)]]:
-        poly([(x, y + 7) for x, y in pts], PLATE_RIM)
-        poly(pts, PLATE)
-        line(pts[0][0] + 16, pts[0][1] + 10, pts[1][0] - 22, pts[1][1] + 12,
-             6, PLATE_RIM)
-    # only big, spaced-out mess cues left on the table: two carrots with
-    # clear air between them and everything else, one matte sprout
+    # rug lower-right stays decluttered: only the squashed pudding above
+    # and the upended gravy boat with its spill, spaced well apart; no
+    # plate shards and no extra carrot down there. One carrot and one
+    # matte sprout remain up on the table itself, with clear air around.
     carrot(800, 656, 24, 1.15)
-    carrot(716, 742, -24, 1.05)
     sprout(972, 700, 28)
 
 
@@ -342,30 +357,51 @@ def pawprint(x, y, deg, s=1.0):
 
 # ------------------------------------------------------------------- dog
 def raised_arm():
-    """Arm drawn BEFORE the body so its shoulder is buried: no extra nub."""
-    line(500, 700, 728, 478, 78, OUTLINE)
-    line(500, 700, 728, 478, 68, TAN)
+    """Arm drawn BEFORE the body so its shoulder is buried: no extra nub.
+    The arm TAPERS from a thick shoulder to a slimmer wrist and runs in
+    under the paw, so it connects naturally instead of reading as a plain
+    beige tube ending in a lump."""
+    steps = 26
+    for i in range(steps + 1):                         # dark outline pass
+        t = i / steps
+        x = 500 + (722 - 500) * t
+        y = 700 + (486 - 700) * t - math.sin(t * math.pi) * 14
+        circle(x, y, 45 - 13 * t, OUTLINE)
+    for i in range(steps + 1):                         # tan fill, inset
+        t = i / steps
+        x = 500 + (722 - 500) * t
+        y = 700 + (486 - 700) * t - math.sin(t * math.pi) * 14
+        circle(x, y, 38 - 12 * t, TAN)
+    # soft top light along the arm so it rounds instead of flattening
+    for i in range(steps + 1):
+        t = i / steps
+        x = 500 + (722 - 500) * t - 8
+        y = 700 + (486 - 700) * t - math.sin(t * math.pi) * 14 - 10
+        circle(x, y, 16 - 6 * t, TAN_L)
 
 
 def paw_on_turkey():
-    """BIG paw planted flat ON the turkey's flank: four fat toe bumps
-    along the top, deep toe grooves, gravy only on the underside with
-    drips down the bird, thick dark outline separating paw from bird so
-    the toes still read at thumbnail size."""
-    for dx in (-55, -19, 19, 55):                      # toes first
-        ellipse(758 + dx, 436, 22, 29, OUTLINE)
-        ellipse(758 + dx, 436, 18, 25, TAN_L)
-    ellipse(758, 472, 82, 52, OUTLINE)
-    ellipse(758, 472, 76, 46, TAN_L)
-    for dx in (-37, 0, 37):                            # toe grooves
-        line(758 + dx, 428, 758 + dx, 456, 7, TAN_D)
-    ellipse(758, 502, 62, 20, GRAVY)                   # gravy underside
-    circle(704, 504, 16, GRAVY)
-    circle(812, 500, 14, GRAVY)
-    line(782, 514, 788, 552, 15, GRAVY)                # drips down the bird
-    circle(789, 562, 12, GRAVY)
-    line(732, 516, 728, 544, 12, GRAVY_L)
-    circle(727, 552, 10, GRAVY_L)
+    """Proper light-tan paw PLANTED on the turkey: a rounded paw body
+    with four clearly separated toes along its front (lower) edge, each
+    toe dark-outlined against the bird, deep grooves between the toes,
+    and gravy only as one thin line along the underside where paw meets
+    turkey. No brown lump, no drips: the toes read at thumbnail size."""
+    # paw body first, dark outline separating it from the bird
+    ellipse(758, 452, 84, 54, OUTLINE)
+    ellipse(758, 452, 77, 47, TAN_L)
+    ellipse(736, 434, 44, 24, (248, 206, 152))         # top light
+    # four toes planted along the front edge, overlapping the body so
+    # they grow out of the paw, each with its own dark outline
+    for dx in (-57, -19, 19, 57):
+        ellipse(758 + dx, 494, 21, 26, OUTLINE)
+        ellipse(758 + dx, 494, 16, 21, TAN_L)
+        ellipse(758 + dx - 4, 486, 7, 10, (248, 206, 152))
+    # deep grooves between the toes, running up into the paw
+    for dx in (-38, 0, 38):
+        line(758 + dx, 472, 758 + dx, 508, 8, OUTLINE)
+    # gravy ONLY as a thin line along the underside of the toes
+    ellipse(758, 519, 68, 7, GRAVY)
+    ellipse(758, 517, 52, 4, GRAVY_L)
 
 
 def dog():
@@ -378,23 +414,24 @@ def dog():
         ellipse(cx, 894, 70, 36, TAN)
         for dx in (-36, 0, 36):
             line(cx + dx, 876, cx + dx, 902, 6, TAN_D)
-    # the other front leg, planted on the rug in front of the body: the
-    # shoulder is a fat blob buried in the tan chest above the belly, the
-    # leg slants down the belly's left edge with a dark outline where it
-    # crosses the cream, and ends in a wide flat paw with toes on the rug
-    # (the raised front paw is the one still on the turkey)
-    rot_ellipse(314, 668, 58, 78, 14, TAN)             # shoulder in chest
-    line(318, 660, 302, 856, 82, OUTLINE)
-    line(318, 660, 302, 856, 62, TAN)
-    rot_ellipse(312, 650, 54, 68, 14, TAN)             # re-bury the top cap
-    ellipse(302, 886, 62, 32, TAN_L)                   # flat paw on rug
+    # the other front leg, a natural sitting leg at the body's left edge:
+    # SAME tan as the body with NO dark outline lines, so it blends into
+    # the shoulder/chest contour and is defined only where it crosses the
+    # cream belly; only the flat paw on the rug is separated (lighter
+    # tan, sole outline, toe grooves). The raised paw is on the turkey.
+    rot_ellipse(300, 676, 62, 92, 10, TAN)             # shoulder in chest
+    for i in range(21):                                # tapered leg column
+        t = i / 20
+        circle(302 - 6 * t, 676 + 184 * t, 40 - 9 * t, TAN)
+    rot_ellipse(298, 662, 56, 74, 10, TAN)             # re-bury the top cap
+    ellipse(300, 886, 62, 32, TAN_L)                   # flat paw on rug
     for i in range(12):                                # paw sole outline
         a1 = math.radians(8 + i * 13.7)
         a2 = math.radians(8 + (i + 1) * 13.7)
-        line(302 + 60 * math.cos(a1), 886 + 31 * math.sin(a1),
-             302 + 60 * math.cos(a2), 886 + 31 * math.sin(a2), 7, OUTLINE)
+        line(300 + 60 * math.cos(a1), 886 + 31 * math.sin(a1),
+             300 + 60 * math.cos(a2), 886 + 31 * math.sin(a2), 7, OUTLINE)
     for dx in (-32, 0, 32):
-        line(302 + dx, 866, 302 + dx, 892, 7, TAN_D)
+        line(300 + dx, 866, 300 + dx, 892, 7, TAN_D)
     # ears pinned flat back
     rot_ellipse(188, 392, 66, 158, 17, BROWN)
     rot_ellipse(608, 392, 66, 158, -17, BROWN)
@@ -417,26 +454,21 @@ def dog():
     ellipse(398, 430, 49, 34, BLACK)
     ellipse(380, 416, 17, 9, (118, 108, 108))
     line(398, 460, 398, 482, 7, BROWN_D)
-    # gravy evidence as crumbs + smear, NOT one solid blob: a smaller
-    # asymmetric smear on the right cheek/chin, a thin streak dragged
-    # left under the mouth, and distinct crumb dots scattered over the
-    # muzzle and chin; the mouth stays clean and readable above it
-    rot_ellipse(472, 530, 54, 20, 18, GRAVY)
-    ellipse(438, 554, 48, 18, GRAVY)
-    rot_ellipse(356, 540, 38, 9, -14, GRAVY_L)
-    circle(494, 492, 13, GRAVY)
-    line(458, 568, 461, 590, 11, GRAVY)
-    circle(462, 597, 9, GRAVY)
-    for x, y, r in [(322, 512, 9), (344, 560, 10), (392, 570, 9),
-                    (414, 528, 8), (508, 530, 10), (300, 542, 8),
-                    (372, 556, 7), (486, 562, 8)]:
+    # gravy evidence ONLY as a few clean, distinct crumb dots scattered
+    # on the muzzle and cheeks: no brown blob, no smear, no drip or beard
+    # over the mouth, and a clear clean patch kept around the mouth so
+    # the whistle reads first and the crumbs confess second
+    for x, y, r in [(322, 500, 9), (300, 534, 7), (344, 548, 8),
+                    (474, 498, 10), (502, 528, 8), (458, 544, 7),
+                    (316, 468, 6), (490, 466, 6)]:
         circle(x, y, r, GRAVY)
         circle(x - 2, y - 2, max(3, r // 3), GRAVY_L)
-    # feigned innocence: a tiny whistling mouth, off-centre on clean
-    # muzzle, as if it has never seen a turkey in its life
-    ellipse(366, 502, 16, 19, BROWN_D)
-    ellipse(366, 502, 10, 13, (84, 44, 32))
-    line(388, 494, 402, 488, 6, BROWN_D)               # tiny smile tick
+    # feigned innocence: a clear small oval whistle "o" centred under
+    # the nose on clean muzzle, separate from every crumb, as if it has
+    # never seen a turkey in its life
+    ellipse(398, 504, 16, 20, BROWN_D)
+    ellipse(398, 504, 10, 14, (74, 38, 28))
+    ellipse(394, 497, 4, 6, (150, 96, 78))             # tiny lip light
     # big sweet puppy eyes, but the pupils still slide hard toward the
     # mess on the right: the face says innocent, the eyes confess
     for cx in (306, 490):
@@ -450,11 +482,8 @@ def dog():
     arc(490, 352, 78, 205, 335, 14, BROWN_D)
     ellipse(232, 454, 36, 20, PINK)
     ellipse(564, 454, 36, 20, PINK)
-    for x, y in [(160, 300), (662, 312)]:              # two small drops
-        poly([(x, y - 26), (x - 14, y + 10), (x + 14, y + 10)], BLUE)
-        circle(x, y + 9, 14, BLUE)
-        circle(x - 4, y + 3, 5, WHITE)
-    sprout(620, 316, 25)                               # evidence on the ear
+    # deadpan feigned innocence: NO sweat drops, NO sprout stuck by the
+    # ear; the raised brows, wide eyes and side-glancing pupils carry it
 
 
 # --------------------------------------------------------------- caption
@@ -512,7 +541,6 @@ def render():
     raised_arm()        # behind body: shoulder buried, no stray limb
     dog()
     paw_on_turkey()     # on top of the bird, outlined
-    pawprint(786, 902, 24, 0.95)
     caption()
     out = bytearray(1024 * 1024 * 3)
     for y in range(1024):
